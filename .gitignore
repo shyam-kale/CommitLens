@@ -1,0 +1,26 @@
+# Java / Maven
+core-api/target/
+*.class
+*.jar
+
+# Python
+diff-service/__pycache__/
+diff-service/**/__pycache__/
+diff-service/.pytest_cache/
+diff-service/*.egg-info/
+diff-service/venv/
+diff-service/.venv/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Env files
+.env
+.env.local

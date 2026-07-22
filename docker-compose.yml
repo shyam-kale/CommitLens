@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: commitlens-mysql
+    environment:
+      MYSQL_DATABASE: commitlens
+      MYSQL_USER: commitlens
+      MYSQL_PASSWORD: commitlens
+      MYSQL_ROOT_PASSWORD: root_dev_only
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_dev_only"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  diff-service:
+    build:
+      context: ./diff-service
+    container_name: commitlens-diff-service
+    ports:
+      - "8000:8000"
+    environment:
+      DIFF_SERVICE_LOG_LEVEL: INFO
+
+  core-api:
+    build:
+      context: ./core-api
+    container_name: commitlens-core-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+      diff-service:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: commitlens
+      DB_USER: commitlens
+      DB_PASSWORD: commitlens
+      DIFF_SERVICE_URL: http://diff-service:8000
+      JWT_SECRET: local-dev-secret-do-not-use-in-production
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: commitlens-frontend
+    depends_on:
+      - core-api
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:

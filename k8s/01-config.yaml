@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: commitlens-config
+  namespace: commitlens
+data:
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+  DB_NAME: "commitlens"
+  DIFF_SERVICE_URL: "http://diff-service:8000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: commitlens-secrets
+  namespace: commitlens
+type: Opaque
+# NOTE: these are placeholder values for local/dev clusters only.
+# In production, populate this Secret via your CI/CD pipeline or a secrets
+# manager (e.g. Sealed Secrets, External Secrets Operator, Vault) -- never
+# commit real credentials to source control.
+stringData:
+  DB_USER: "commitlens"
+  DB_PASSWORD: "change-me"
+  MYSQL_ROOT_PASSWORD: "change-me-root"
+  JWT_SECRET: "change-this-to-a-long-random-production-secret"
